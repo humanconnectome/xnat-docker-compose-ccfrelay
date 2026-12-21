@@ -62,9 +62,14 @@ while true; do
     esac
 done
 
-echo "Attempting Aspera transfer"
-/data/xnat/home/relay_tools/ascp -v -l 10G -P 33001 -i $PRIVATE_KEY -L /tmp/ $1 $USR@${HOST}:${REMOTE_DIR}
-if [ $? -ne 0 ] ; then
-	echo "Attempting scp transfer"
-	scp -P 33001 -o StrictHostKeyChecking=no -i $PRIVATE_KEY -p $1 $USR@$HOST:$REMOTE_DIR
-fi
+#echo "Attempting Aspera transfer"
+#/data/xnat/home/relay_tools/ascp -v -l 10G -P 33001 -i $PRIVATE_KEY -L /tmp/ $1 $USR@${HOST}:${REMOTE_DIR}
+#if [ $? -ne 0 ] ; then
+#	echo "Attempting scp transfer"
+#	scp -P 33001 -o StrictHostKeyChecking=no -i $PRIVATE_KEY -p $1 $USR@$HOST:$REMOTE_DIR
+#fi
+echo "Attempting rsync transfer"
+rsync -ptvh --stats \
+    --partial-dir=.rsync-partial \
+    -e "ssh -p 33001 -i '$PRIVATE_KEY' -o BatchMode=yes -o StrictHostKeyChecking=yes" \
+    -- "$1" "$USR@$HOST:$REMOTE_DIR/"
